@@ -872,11 +872,16 @@ app.get('/api/notifications', function(req, res) {
   var unreadPm = db
     .prepare('SELECT COUNT(*) AS count FROM private_messages WHERE to_user_id = ? AND is_read = 0')
     .get(session.user_id).count;
+  var unreadPmFrom = db
+    .prepare('SELECT from_user_id, from_username FROM private_messages WHERE to_user_id = ? AND is_read = 0 ORDER BY id DESC LIMIT 1')
+    .get(session.user_id);
 
   sendJson(res, 200, {
     ok: true,
     incoming_requests: incomingRequests,
-    unread_pm: unreadPm
+    unread_pm: unreadPm,
+    unread_pm_from_user_id: unreadPmFrom ? unreadPmFrom.from_user_id : 0,
+    unread_pm_from_username: unreadPmFrom ? unreadPmFrom.from_username : ''
   });
 });
 
