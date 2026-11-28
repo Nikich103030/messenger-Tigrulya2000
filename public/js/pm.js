@@ -7,6 +7,8 @@ var pmPollInFlight = false;
 var pmPendingMessages = [];
 var pmMessages = [];
 var pmMessageIds = {};
+var pmReplyingTo = null;
+var pmMessageCache = {};
 
 function initPmPage() {
   pmFriendId = parseInt(getQueryParam('id'), 10);
@@ -18,6 +20,7 @@ function initPmPage() {
   requireAuth(function(profile) {
     pmMyId = profile.id;
     bindPmForm();
+    bindClick($('pm-reply-cancel-btn'), clearPmReply);
     bindLogoutBtn('logout-btn');
     startNotificationPolling();
     loadPmMessages(true);
@@ -71,6 +74,11 @@ function loadPmMessages(replace) {
     if (res.with_user) {
       var title = $('pm-title');
       var subtitle = $('pm-subtitle');
+      var profileLink = $('pm-profile-link');
+      if (profileLink) {
+        profileLink.href = 'profile.html?id=' + pmFriendId;
+        profileLink.style.display = 'inline';
+      }
       if (title) {
         title.innerHTML = 'ЛС: ' + escapeHtml(res.with_user.username);
       }
@@ -126,6 +134,7 @@ function renderPmMessages(messages, replace) {
     pmLastId = 0;
     pmMessages = [];
     pmMessageIds = {};
+    pmMessageCache = {};
   }
 
   for (i = 0; i < messages.length; i++) {
@@ -135,6 +144,7 @@ function renderPmMessages(messages, replace) {
       continue;
     }
     pmMessageIds[idKey] = true;
+    pmMessageCache[idKey] = msg;
     pmMessages.push(msg);
     if (msg.id > pmLastId) {
       pmLastId = msg.id;
@@ -159,7 +169,12 @@ function renderPmMessages(messages, replace) {
     } else {
       html += '<span class="chat-user">&lt;' + wrapLongText(escapeHtml(msg.from_username), 20) + '&gt;</span> ';
     }
+    html += renderChatReplyButton(msg.id, 'startPmReply');
     html += '<span class="chat-text">' + wrapLongText(escapeHtml(msg.content)) + '</span>';
+    if (msg.reply_to) {
+      html += '<div class="chat-reply">↪ ' + escapeHtml(msg.reply_to.username) + ': ' +
+        wrapLongText(escapeHtml(msg.reply_to.content), 80) + '</div>';
+    }
     html += '</div>';
   }
 
@@ -167,10 +182,32 @@ function renderPmMessages(messages, replace) {
   log.scrollTop = log.scrollHeight;
 }
 
+function startPmReply(messageId) {
+  var message = pmMessageCache[String(messageId)];
+  if (!message) return false;
+  pmReplyingTo = message;
+  var preview = $('pm-reply-preview');
+  var text = $('pm-reply-preview-text');
+  if (text) text.innerHTML = 'Ответ: ' + escapeHtml(message.from_username) + ': ' + wrapLongText(escapeHtml(message.content), 100);
+  if (preview) preview.style.display = 'block';
+  var input = $('pm-input');
+  if (input) input.focus();
+  return false;
+}
+
+function clearPmReply() {
+  pmReplyingTo = null;
+  var preview = $('pm-reply-preview');
+  if (preview) preview.style.display = 'none';
+  return false;
+}
+
 function sendPmMessage() {
   var input = $('pm-input');
   var errorBox = $('pm-error');
   var content = input ? trim(input.value) : '';
+  var payload = { to_user_id: pmFriendId, content: content };
+  if (pmReplyingTo && pmReplyingTo.id) payload.reply_to_id = pmReplyingTo.id;
 
   showError(errorBox, '');
 
@@ -179,11 +216,12 @@ function sendPmMessage() {
     return false;
   }
 
-  apiRequest('POST', '/api/pm', { to_user_id: pmFriendId, content: content }, function(res) {
+  apiRequest('POST', '/api/pm', payload, function(res) {
     if (res && res.ok) {
       if (input) {
         input.value = '';
       }
+      clearPmReply();
       if (res.message) {
         if (pmInitialLoaded) {
           renderPmMessages([res.message], false);

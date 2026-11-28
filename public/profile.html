@@ -13,7 +13,7 @@
 
   <div class="header-box">
     <h1>* Tigrulya2000 *</h1>
-    <div class="subtitle">Настройки профиля</div>
+    <div class="subtitle" id="profile-subtitle">Профиль</div>
   </div>
 
   <div class="nav-bar">
@@ -21,62 +21,115 @@
     <a href="friends.html">Друзья <span id="nav-requests-badge" class="nav-badge" style="display:none;"></span></a> |
     <a href="profile.html">Профиль</a> |
     <a href="settings.html">Оформление</a> |
-    <a href="#" onclick="doLogout(); return false;">Выход</a>
+    <a href="#" id="logout-btn">Выход</a>
   </div>
 
   <div class="content-box">
 
     <div class="win-panel">
-      <div class="win-title">Мой профиль</div>
+      <div class="win-title" id="profile-title">Мой профиль</div>
 
       <div id="error-box" class="error-msg" style="display:none;"></div>
       <div id="ok-box" class="ok-msg" style="display:none;"></div>
 
-      <table class="form-table" cellpadding="0" cellspacing="0">
-        <tr>
-          <td class="label">Имя:</td>
-          <td><b id="profile-username">...</b></td>
-        </tr>
-        <tr>
-          <td class="label">Ваш PIN:</td>
-          <td><span class="pin-display" id="profile-pin">--------</span></td>
-        </tr>
-        <tr>
-          <td class="label">&nbsp;</td>
-          <td><small>Дайте PIN друзьям, чтобы они нашли вас</small></td>
-        </tr>
-      </table>
-
-      <div class="hr-dotted"></div>
-
-      <form id="profile-form" action="#" method="post">
-        <table class="form-table" cellpadding="0" cellspacing="0">
+      <div id="profile-summary" style="display:none;">
+        <table class="profile-card-header" cellpadding="0" cellspacing="0">
           <tr>
-            <td class="label">Статус:</td>
-            <td>
-              <input type="text" id="profile-status" class="text-field profile-field" maxlength="64" autocomplete="off">
-              <br><small>Например: «На связи», «Занят»</small>
+            <td class="profile-card-photo">
+              <div id="profile-avatar">
+                <div id="profile-avatar-image" style="display:none;"></div>
+                <div id="profile-avatar-note" class="profile-avatar-placeholder" title="Аватар не установлен">?</div>
+              </div>
             </td>
-          </tr>
-          <tr>
-            <td class="label">О себе:</td>
-            <td>
-              <textarea id="profile-about" class="profile-about" maxlength="300"></textarea>
+            <td class="profile-card-identity">
+              <h2 id="profile-view-username"></h2>
+              <div id="profile-view-last-seen" class="profile-last-seen" style="display:none;"></div>
+              <div><b>Статус:</b> <span id="profile-view-status" class="profile-summary-text"></span></div>
             </td>
-          </tr>
-          <tr>
-            <td>&nbsp;</td>
-            <td>
-              <input type="submit" value=" Сохранить " class="btn">
-              &nbsp;
-              <a href="settings.html">Настроить оформление</a>
+            <td class="profile-card-pin" id="profile-pin-cell" style="display:none;">
+              PIN <span class="pin-display" id="profile-pin"></span>
             </td>
           </tr>
         </table>
-      </form>
+        <p id="profile-view-birth-row" style="display:none;"><b>Дата рождения:</b> <span id="profile-view-birth"></span></p>
+        <p><b>О себе:</b></p>
+        <div id="profile-view-about" class="profile-summary-text"></div>
+        <p id="profile-card-actions" style="display:none;">
+          <a id="profile-edit-link" href="#profile-editor" style="display:none;">Редактировать профиль</a>
+          <a id="profile-pm-link" href="friends.html" style="display:none;">Написать в ЛС</a>
+        </p>
+      </div>
+
+      <div id="profile-editor" style="display:none;">
+        <div class="hr-dotted"></div>
+        <div id="profile-avatar-editor" style="display:none;">
+          <div id="profile-avatar-upload" style="display:none;">
+            <label for="profile-avatar-file">Файл аватара (JPEG или PNG, до 2 МиБ):</label><br>
+            <input type="file" id="profile-avatar-file" accept="image/jpeg,image/png">
+            <input type="button" id="profile-avatar-save" class="btn" value="Загрузить аватар">
+          </div>
+          <p id="profile-avatar-legacy" style="display:none;">Этот браузер не поддерживает загрузку аватара. Вы можете воспользоваться Windows-клиентом.</p>
+          <p><input type="button" id="profile-avatar-delete" class="btn" value="Удалить аватар" disabled="disabled"></p>
+          <div id="profile-avatar-error" class="error-msg" style="display:none;"></div>
+          <div id="profile-avatar-ok" class="ok-msg" style="display:none;"></div>
+        </div>
+        <form id="profile-form" action="#" method="post">
+          <table class="form-table" cellpadding="0" cellspacing="0">
+            <tr>
+              <td class="label">Статус:</td>
+              <td>
+                <input type="text" id="profile-status" class="text-field profile-field" maxlength="64" autocomplete="off">
+                <br><small>Например: «На связи», «Занят»</small>
+              </td>
+            </tr>
+            <tr>
+              <td class="label"><label for="profile-birth-date">Дата рождения:</label></td>
+              <td>
+                <input type="text" id="profile-birth-date" class="text-field" size="12" maxlength="10" autocomplete="off">
+                <br><small>ДД.ММ.ГГГГ, например 26.11.2000. Необязательно; видно только вам и друзьям.</small>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">О себе:</td>
+              <td>
+                <textarea id="profile-about" class="profile-about" maxlength="300"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td>
+                <input type="checkbox" id="profile-show-pin">
+                <label for="profile-show-pin">Показывать мой PIN другим пользователям</label>
+              </td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td>
+                <input type="submit" value=" Сохранить " class="btn">
+                &nbsp;
+                <a href="settings.html">Настроить оформление</a>
+              </td>
+            </tr>
+          </table>
+        </form>
+      </div>
     </div>
 
-    <div class="win-panel">
+    <div class="win-panel" id="profile-posts-panel" style="display:none;">
+      <div class="win-title">Посты профиля</div>
+      <form id="post-editor" action="#" method="post" style="display:none;">
+        <label for="post-input">Новый пост</label><br>
+        <textarea id="post-input" class="profile-post-input" maxlength="1000"></textarea><br>
+        <input type="submit" id="post-submit" value=" Опубликовать " class="btn">
+      </form>
+      <div id="post-error" class="error-msg" style="display:none;"></div>
+      <div id="post-undo" style="display:none;">
+        <input type="button" id="post-undo-button" class="btn" value="Отменить последнее удаление">
+      </div>
+      <div id="profile-posts"><p class="empty-note">Загрузка постов...</p></div>
+    </div>
+
+    <div class="win-panel" id="profile-hint" style="display:none;">
       <div class="win-title">Подсказка</div>
       <p>PIN — ваш уникальный 8-значный номер. Друг вводит его на странице «Друзья», отправляет заявку, и вы решаете — принять или отклонить.</p>
     </div>

@@ -63,7 +63,9 @@ function renderFoundProfile(profile) {
   var html = '';
   html += '<div class="profile-card">';
   html += '<div class="profile-card-name">' + escapeHtml(profile.username) + '</div>';
-  html += '<div class="profile-card-row"><b>PIN:</b> ' + escapeHtml(profile.is_self ? profile.pin : '********') + '</div>';
+  if (profile.pin) {
+    html += '<div class="profile-card-row"><b>PIN:</b> ' + escapeHtml(profile.pin) + '</div>';
+  }
   html += '<div class="profile-card-row"><b>Статус:</b> ' + (profile.status ? escapeHtml(profile.status) : '<i>не указан</i>') + '</div>';
   html += '<div class="profile-card-row"><b>Онлайн:</b> ' + (profile.online ? '<span class="status-online">да</span>' : '<span class="status-offline">нет</span>') + '</div>';
   html += '<div class="profile-card-about">' + (profile.about ? wrapLongText(escapeHtml(profile.about)) : '<i>ничего не написано</i>') + '</div>';
@@ -285,12 +287,13 @@ function loadFriends() {
       } else {
         html += '<span class="status-dot offline"></span> ';
       }
-      html += escapeHtml(f.username);
+      html += '<a href="profile.html?id=' + f.id + '">' + escapeHtml(f.username) + '</a>';
       html += '</div>';
       if (f.status) {
         html += '<div class="friend-status">' + escapeHtml(f.status) + '</div>';
       }
       html += '<div class="friend-actions">';
+      html += '<a href="profile.html?id=' + f.id + '">Профиль</a> | ';
       html += '<a href="pm.html?id=' + f.id + '">ЛС</a> | ';
       html += '<a href="#" onclick="removeFriend(' + f.id + '); return false;">Удалить</a>';
       html += '</div>';

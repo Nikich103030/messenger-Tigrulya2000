@@ -33,6 +33,11 @@
         <div class="chat-line"><span class="chat-text">*** Загрузка...</span></div>
       </div>
 
+      <div id="pm-reply-preview" class="reply-preview" style="display:none;">
+        <span id="pm-reply-preview-text"></span>
+        <input type="button" id="pm-reply-cancel-btn" value=" ✕ " class="btn btn-small" title="Отменить ответ">
+      </div>
+
       <div id="pm-error" class="error-msg" style="display:none;"></div>
 
       <form id="pm-form" action="#" method="post">
@@ -48,7 +53,7 @@
         </table>
       </form>
 
-      <p style="margin-top:8px;"><a href="friends.html">← Назад к друзьям</a></p>
+      <p style="margin-top:8px;"><a id="pm-profile-link" href="friends.html" style="display:none;">Профиль собеседника</a> <a href="friends.html">← Назад к друзьям</a></p>
     </div>
 
   </div>

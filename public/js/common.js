@@ -357,6 +357,10 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
+function renderChatReplyButton(messageId, handler) {
+  return '<a href="#" class="chat-reply-btn" onclick="' + handler + '(' + messageId + '); return false;" title="Ответить">[↩]</a> ';
+}
+
 function wrapLongText(text, maxLen) {
   if (!text) {
     return '';

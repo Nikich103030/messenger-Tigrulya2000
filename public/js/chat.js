@@ -188,7 +188,7 @@ function renderMessageLine(msg) {
   html += '<div class="chat-line" id="msg-' + msg.id + '">';
   html += '<span class="chat-time">[' + formatTime(msg.created_at) + ']</span> ';
   html += '<span class="chat-user">&lt;' + wrapLongText(escapeHtml(msg.username), 20) + '&gt;</span> ';
-  html += '<a href="#" class="chat-reply-btn" onclick="startReply(' + msg.id + '); return false;" title="Ответить">[↩]</a> ';
+  html += renderChatReplyButton(msg.id, 'startReply');
   html += renderReplyQuote(msg.reply_to);
   html += '<span class="chat-text">' + wrapLongText(escapeHtml(msg.content)) + '</span>';
   html += '</div>';

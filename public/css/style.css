@@ -287,6 +287,48 @@ button.btn:active {
   padding: 0 4px;
 }
 
+.profile-post-input { width: 98%; height: 70px; margin-bottom: 6px; }
+.profile-post { border: 1px solid #808080; padding: 8px; margin: 6px 0; }
+.profile-post-date { font-size: 11px; margin-bottom: 4px; }
+.profile-post-text, .profile-summary-text { word-wrap: break-word; overflow-wrap: break-word; }
+
+.profile-card-header { width: 100%; table-layout: fixed; }
+.profile-card-header td { vertical-align: top; }
+.profile-card-pin { width: 115px; padding-top: 4px; }
+.profile-card-pin .pin-display {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 3px 5px;
+  font: bold 16px 'Courier New', monospace;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.profile-last-seen { font-size: 12px; margin-bottom: 6px; }
+.profile-card-identity { padding: 0 10px; word-wrap: break-word; overflow-wrap: break-word; }
+.profile-card-identity h2 { margin: 0 0 6px; font-size: 20px; }
+.profile-card-photo { width: 128px; }
+#profile-avatar-image img { display: block; }
+.profile-avatar-placeholder {
+  width: 128px;
+  height: 128px;
+  line-height: 128px;
+  text-align: center;
+  background-color: #c8c8c8;
+  color: #505050;
+  font-size: 48px;
+  font-weight: bold;
+}
+
+@media screen and (max-width: 480px) {
+  .profile-card-pin { width: 76px; }
+  .profile-card-pin .pin-display { padding: 2px; font-size: 12px; letter-spacing: 0; }
+  .profile-card-photo { width: 88px; }
+  #profile-avatar-image img, .profile-avatar-placeholder { width: 88px; height: 88px; }
+  .profile-avatar-placeholder { line-height: 88px; font-size: 36px; }
+  .profile-card-identity h2 { font-size: 16px; }
+}
+.profile-post-delete { margin-top: 6px; font-size: 11px; }
+
 .chat-form-table {
   width: 100%;
   margin-top: 6px;
